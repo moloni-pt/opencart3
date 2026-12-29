@@ -4,7 +4,7 @@ Guidance for AI coding agents (Claude Code, Cursor, Copilot, …) and new develo
 
 ## What this plugin is
 
-**Moloni - Invoice solutions** (OCMOD code `moloni_invoice_solutions`, version in `install.xml`) is an OpenCart 3.0.x admin module that connects an OpenCart store to Moloni (moloni.pt) invoicing. It turns OpenCart orders into Moloni fiscal documents (invoices, invoice-receipts, simplified invoices, bills of lading, …), creates the customers and products those documents need, pushes product saves to Moloni, and can import products from Moloni into the catalog. It is a PHP module that talks to Moloni **only over the public API v1** (`https://api.moloni.pt/v1/`, set in `system/library/moloni/dependencies/connection.class.php`). It does not run alongside any Moloni platform or call internal services. Merchants install it from a `.zip` downloaded from plugins.moloni.com (see `README.md`). **Supported:** OpenCart 3.0.x on PHP 7.x. Keep the code PHP 7.0-safe.
+**Moloni - Invoice solutions** (OCMOD code `moloni_invoice_solutions`, version in `install.xml`) is an OpenCart 3.0.x admin module that connects an OpenCart store to Moloni (moloni.pt) invoicing. It turns OpenCart orders into Moloni fiscal documents (invoices, invoice-receipts, simplified invoices, bills of lading, …), creates the customers and products those documents need, pushes product saves to Moloni, and can import products from Moloni into the catalog. It is a PHP module that talks to Moloni **only over the public API v1** (`https://api.moloni.pt/v1/`, set in `system/library/moloni/dependencies/connection.class.php`). It does not run alongside any Moloni platform or call internal services. Merchants install it from the `moloni.ocmod.zip` attached to the latest GitHub release (see `README.md`). **Supported:** OpenCart 3.0.x on PHP 7.x. Keep the code PHP 7.0-safe.
 
 ## Responsibilities & boundaries
 
@@ -77,7 +77,7 @@ The repo mirrors the OpenCart root layout (its `.gitignore` excludes the core fi
 - **Merchant-facing UI uses OpenCart 3 admin conventions** (Bootstrap 3 / Font Awesome 4 markup, as the existing Twig views render). Match what `admin/view/template/extension/module/moloni/` already does.
 - **User-facing strings are pt-PT.** Many are inline in the controller, others are in the language files.
 - **Branch flow:** cut feature branches from `devel` and open PRs into `devel`. A release is a merge of `devel` → `master`. `master` is what ships to merchants (see the self-update gotcha).
-- **Release bump:** bump `<version>` in `install.xml` with each release. The controller's `$version` (`v1.03`) is a separate, stale value compared by `versionCheck()`. Don't treat it as the plugin version.
+- **Release bump:** bump `<version>` in `install.xml` with each release, then create a `vX.Y.Z` GitHub release from `master` with `moloni.ocmod.zip` attached (`install.xml` at the root, `admin/`, `catalog/` and `system/` under `upload/`). Keep that file name: the README links to the latest release's asset. The controller's `$version` (`v1.03`) is a separate, stale value compared by `versionCheck()`. Don't treat it as the plugin version.
 - **Idempotency + fiscal correctness are load-bearing.** Document creation must not double-issue, and tax/document-type/exemption mappings are fiscal-legal.
 
 ## Gotchas
