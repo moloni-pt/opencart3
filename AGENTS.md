@@ -62,7 +62,7 @@ The repo mirrors the OpenCart root layout (its `.gitignore` excludes the core fi
 
 ## Verification
 
-**There is no automated test or lint gate.** The repo has no `phpunit`, `phpcs` or `phpstan` config, no CI workflow and no Composer. To verify a change:
+**There is no automated test or lint gate.** The repo has no `phpunit`, `phpcs` or `phpstan` config and no Composer, and the only workflow (`publish.yaml`) packages a release on `v*` tags. To verify a change:
 
 1. `php -l` every touched PHP file. Keep syntax PHP 7.0-safe: no typed properties, `match`, nullsafe `?->`, constructor promotion or `readonly`. The code uses `array()`/`[]` and `?:` only.
 2. **Exercise the behaviour in a local OpenCart 3 store:** generate a document from the Home list, from the order-list button, and through an admin status change with `order_auto` on. Also check discard, the product save → Moloni product, the product import and the settings save. Use a Moloni test company and keep documents as **drafts** (`document_status` = draft) unless closing them is the point of the test.
@@ -77,7 +77,7 @@ The repo mirrors the OpenCart root layout (its `.gitignore` excludes the core fi
 - **Merchant-facing UI uses OpenCart 3 admin conventions** (Bootstrap 3 / Font Awesome 4 markup, as the existing Twig views render). Match what `admin/view/template/extension/module/moloni/` already does.
 - **User-facing strings are pt-PT.** Many are inline in the controller, others are in the language files.
 - **Branch flow:** cut feature branches from `devel` and open PRs into `devel`. A release is a merge of `devel` → `master`. `master` is what ships to merchants (see the self-update gotcha).
-- **Release bump:** bump `<version>` in `install.xml` with each release, then create a `vX.Y.Z` GitHub release from `master` with `moloni.ocmod.zip` attached (`install.xml` at the root, `admin/`, `catalog/` and `system/` under `upload/`). Keep that file name: the README links to the latest release's asset. The controller's `$version` (`v1.03`) is a separate, stale value compared by `versionCheck()`. Don't treat it as the plugin version.
+- **Release bump:** bump `<version>` in `install.xml` with each release, merge `devel` → `master` and push a matching `vX.Y.Z` tag. `.github/workflows/publish.yaml` then builds `moloni.ocmod.zip` and creates the GitHub release (it fails if the tag and `install.xml` differ). Keep that file name: the README links to the latest release's asset. The controller's `$version` (`v1.03`) is a separate, stale value compared by `versionCheck()`. Don't treat it as the plugin version.
 - **Idempotency + fiscal correctness are load-bearing.** Document creation must not double-issue, and tax/document-type/exemption mappings are fiscal-legal.
 
 ## Gotchas
