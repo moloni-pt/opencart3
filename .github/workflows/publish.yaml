@@ -1,0 +1,36 @@
+name: Publishing new OpenCart release
+
+on:
+  push:
+    tags:
+      - v*
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches install.xml
+        run: |
+          version="v$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' install.xml)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match install.xml ($version)"
+            exit 1
+          fi
+
+      # OpenCart's installer needs the .ocmod.zip suffix, install.xml at the root and the files under upload/
+      - name: Build the zip
+        run: |
+          git archive --format=zip -o moloni.ocmod.zip \
+            --prefix= --add-file=install.xml \
+            --prefix=upload/ HEAD admin catalog system
+
+      # The README links to this file name on the latest release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" moloni.ocmod.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
